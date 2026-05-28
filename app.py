@@ -1,0 +1,308 @@
+import streamlit as st
+from crew_setup import run_crew
+from datetime import datetime
+import re
+
+st.set_page_config(
+    page_title="AI Multi-Agent Incident Response System",
+    layout="wide"
+)
+
+# ---------------- CURRENT DATE ----------------
+
+current_date = datetime.now().strftime("%d %B %Y")
+
+# ---------------- CUSTOM CSS ----------------
+
+st.markdown("""
+<style>
+
+body {
+    background-color: #f4f7fb;
+}
+
+.main {
+    background-color: #f4f7fb;
+    padding-top: 20px;
+}
+
+.block-container {
+    padding-top: 2rem;
+    padding-bottom: 2rem;
+    padding-left: 4rem;
+    padding-right: 4rem;
+}
+
+.title {
+    font-size: 42px;
+    font-weight: 700;
+    color: #0f172a;
+    margin-bottom: 10px;
+}
+
+.subtitle {
+    font-size: 17px;
+    color: #475569;
+    margin-bottom: 35px;
+    line-height: 1.6;
+    max-width: 950px;
+}
+
+.card {
+    background-color: white;
+    border-radius: 16px;
+    padding: 28px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+    border: 1px solid #e2e8f0;
+    height: 100%;
+}
+
+.report-card {
+    background-color: white;
+    border-radius: 16px;
+    padding: 40px;
+    margin-top: 20px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+    border: 1px solid #e2e8f0;
+    line-height: 1.9;
+}
+
+.section-title {
+    font-size: 24px;
+    font-weight: 600;
+    margin-bottom: 18px;
+    color: #0f172a;
+}
+
+.feature-list {
+    line-height: 2;
+    color: #334155;
+    font-size: 16px;
+}
+
+textarea {
+    border-radius: 12px !important;
+    border: 1px solid #cbd5e1 !important;
+    padding: 15px !important;
+}
+
+.stButton button {
+    background-color: #2563eb;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    padding: 12px 24px;
+    font-size: 16px;
+    font-weight: 600;
+    margin-top: 12px;
+}
+
+.stButton button:hover {
+    background-color: #1d4ed8;
+    color: white;
+}
+
+.report-heading {
+    font-size: 32px;
+    font-weight: 700;
+    margin-top: 20px;
+    margin-bottom: 25px;
+    color: #0f172a;
+}
+
+.scroll-btn-wrapper {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 18px;
+}
+
+.scroll-button {
+    display: inline-block;
+    background-color: #2563eb;
+    color: white !important;
+    padding: 12px 18px;
+    border-radius: 12px;
+    font-weight: 600;
+    text-decoration: none;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+    transition: 0.3s ease;
+}
+
+.scroll-button:hover {
+    background-color: #1d4ed8;
+}
+
+.stDownloadButton button {
+    width: 100%;
+    margin-top: 18px;
+    background-color: #2563eb !important;
+    color: white !important;
+    border-radius: 10px;
+    border: none;
+    padding: 12px 24px;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.stDownloadButton button:hover {
+    background-color: #1d4ed8 !important;
+    color: white !important;
+}
+
+/* REMOVE STREAMLIT HEADER LINK ICONS */
+
+h1 a, h2 a, h3 a, h4 a, h5 a, h6 a {
+    display: none !important;
+}
+
+/* REMOVE EXTRA LINK ICON SPACE */
+
+.css-15zrgzn {
+    display: none !important;
+}
+
+</style>
+""", unsafe_allow_html=True)
+
+# ---------------- HEADER ----------------
+
+st.markdown(
+    '<div class="title">AI Multi-Agent Incident Response System</div>',
+    unsafe_allow_html=True
+)
+
+st.markdown(
+    '''
+    <div class="subtitle">
+    An intelligent multi-agent framework designed to analyze incidents,
+    classify severity levels, recommend technical resolutions,
+    and generate structured incident reports automatically.
+    </div>
+    ''',
+    unsafe_allow_html=True
+)
+
+# ---------------- LAYOUT ----------------
+
+left_col, right_col = st.columns([1, 2.2], gap="large")
+
+# ---------------- LEFT PANEL ----------------
+
+with left_col:
+
+    st.markdown("""
+    <div class="card">
+
+    <div class="section-title">System Agents</div>
+
+    <div class="feature-list">
+    • Incident Analyzer<br>
+    • Severity Classifier<br>
+    • Resolution Specialist<br>
+    • Report Generator
+    </div>
+
+    <br>
+
+    <div class="section-title">Core Features</div>
+
+    <div class="feature-list">
+    • Incident Analysis<br>
+    • Severity Detection<br>
+    • Resolution Recommendation<br>
+    • Automated Report Generation
+    </div>
+
+    </div>
+    """, unsafe_allow_html=True)
+
+# ---------------- RIGHT PANEL ----------------
+
+with right_col:
+
+    issue = st.text_area(
+        "Enter Technical Incident",
+        height=220,
+        placeholder="Example: Server returns 500 error after deployment and users cannot access dashboard."
+    )
+
+    if st.button("Analyze Incident"):
+
+        if issue.strip():
+
+            with st.spinner("AI agents are processing the incident..."):
+
+                result = run_crew(issue)
+
+            # ---------------- CLEAN REPORT ----------------
+
+            cleaned_report = result.raw
+
+            # REMOVE ```markdown
+            cleaned_report = re.sub(r"```markdown", "", cleaned_report)
+
+            # REMOVE ```
+            cleaned_report = re.sub(r"```", "", cleaned_report)
+
+            # REMOVE GENERATED FOOTER
+            cleaned_report = re.sub(
+                r'Generated by.*?rights reserved\.',
+                '',
+                cleaned_report,
+                flags=re.IGNORECASE
+            )
+
+            # REPLACE RANDOM DATES
+            cleaned_report = re.sub(
+                r'\d{1,2}(st|nd|rd|th)?\s+[A-Za-z]+\s+\d{4}',
+                current_date,
+                cleaned_report
+            )
+
+            # REMOVE RANDOM OLD YEARS
+            cleaned_report = re.sub(
+                r'2022|2023|2024',
+                '2025',
+                cleaned_report
+            )
+
+            st.success("Incident analysis completed successfully.")
+
+            # ---------------- SCROLL BUTTON ----------------
+
+            st.markdown("""
+            <div class="scroll-btn-wrapper">
+                <a href="#download-section" class="scroll-button">
+                ↓ Scroll to Download Report
+                </a>
+            </div>
+            """, unsafe_allow_html=True)
+
+            # ---------------- REPORT ----------------
+
+            st.markdown(
+                '<div class="report-heading">Final Incident Report</div>',
+                unsafe_allow_html=True
+            )
+
+            st.markdown(
+                f'<div class="report-card">{cleaned_report}</div>',
+                unsafe_allow_html=True
+            )
+
+            # ---------------- DOWNLOAD SECTION ----------------
+
+            st.markdown(
+                '<div id="download-section"></div>',
+                unsafe_allow_html=True
+            )
+
+            st.download_button(
+                label="Download Incident Report",
+                data=cleaned_report,
+                file_name="incident_report.txt",
+                mime="text/plain"
+            )
+
+        else:
+            st.warning("Please enter a technical incident.")
